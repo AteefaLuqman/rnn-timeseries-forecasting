@@ -1,4 +1,4 @@
-# RNN Time-Series Forecasting — From Scratch
+# RNN Time-Series Forecasting
 
 Vanilla RNN, LSTM, and GRU cells implemented from scratch in PyTorch (explicit
 weight matrices and gate equations, no `nn.RNN` / `nn.LSTM` / `nn.GRU`) and
@@ -26,26 +26,6 @@ or noisier series where vanishing gradients hurt the vanilla RNN more.
 ![Predictions vs actual](assets/predictions_vs_actual.png)
 ![Loss curves](assets/loss_curves.png)
 ![RMSE comparison](assets/rmse_comparison.png)
-
-## What "from scratch" means here
-
-Each recurrence is hand-written as an `nn.Module` with explicit
-`nn.Parameter` weight matrices and manually written gate math, e.g. the LSTM
-cell:
-
-```python
-gates = x_t @ self.weight_ih.T + self.bias_ih + h_prev @ self.weight_hh.T + self.bias_hh
-i_t, f_t, g_t, o_t = gates.chunk(4, dim=-1)
-i_t, f_t, o_t = torch.sigmoid(i_t), torch.sigmoid(f_t), torch.sigmoid(o_t)
-g_t = torch.tanh(g_t)
-c_t = f_t * c_prev + i_t * g_t
-h_t = o_t * torch.tanh(c_t)
-```
-
-Sequences are unrolled over time with an explicit Python loop rather than a
-fused CUDA kernel, so every step of BPTT is visible and inspectable. Autograd
-and the optimizer still do the heavy lifting for training — only the
-recurrence math itself is hand-rolled.
 
 ## Project structure
 
